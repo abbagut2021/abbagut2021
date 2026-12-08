@@ -177,9 +177,12 @@ footer {
 
 <script>
 function abrir(modulo) {
-    alert("Módulo de " + modulo + " en desarrollo");
+    if (modulo === "Productos" || modulo === "Inventario") {
+        window.location.href = "productos.html";
+    } else {
+        alert("Módulo de " + modulo + " en desarrollo");
+    }
 }
-</script>
 
-</body>
-</html>
+document.querySelectorAll(".resumen .tarjeta h2")[1].textContent =
+    JSON.parse(localStorage.getItem("productos") || "[]").length;
