@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Negocio</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    color: #172b4d;
+}
+header {
+    background: #14243b;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+header h1 {
+    margin: 0;
+}
+.contenedor {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+.tarjeta {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000012;
+}
+.tarjeta h2 {
+    color: #16865b;
+}
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+button {
+    background: white;
+    border: none;
+    border-radius: 12px;
+    padding: 25px 10px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #14243b;
+    cursor: pointer;
+    box-shadow: 0 3px 10px #00000012;
+}
+button:hover {
+    background: #dbeafe;
+}
+.icono {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+@media (min-width: 768px) {
+    .menu {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>MI NEGOCIO</h1>
+    <p>Sistema de facturación e inventario</p>
+</header>
+
+<div class="contenedor">
+
+    <h2>Panel principal</h2>
+
+    <div class="resumen">
+        <div class="tarjeta">
+            Ventas de hoy
+            <h2>C$ 0.00</h2>
+        </div>
+        <div class="tarjeta">
+            Productos registrados
+            <h2>0</h2>
+        </div>
+        <div class="tarjeta">
+            Ganancias
+            <h2>C$ 0.00</h2>
+        </div>
+        <div class="tarjeta">
+            Clientes
+            <h2>0</h2>
+        </div>
+    </div>
+
+    <h2>Menú principal</h2>
+
+    <div class="menu">
+
+        <button onclick="abrir('Ventas')">
+            <span class="icono">🛒</span>
+            Ventas
+        </button>
+
+        <button onclick="abrir('Productos')">
+            <span class="icono">📦</span>
+            Productos
+        </button>
+
+        <button onclick="abrir('Inventario')">
+            <span class="icono">📋</span>
+            Inventario
+        </button>
+
+        <button onclick="abrir('Clientes')">
+            <span class="icono">👥</span>
+            Clientes
+        </button>
+
+        <button onclick="abrir('Facturación')">
+            <span class="icono">🧾</span>
+            Facturación
+        </button>
+
+        <button onclick="abrir('Proveedores')">
+            <span class="icono">🚚</span>
+            Proveedores
+        </button>
+
+        <button onclick="abrir('Gastos')">
+            <span class="icono">💰</span>
+            Gastos
+        </button>
+
+        <button onclick="abrir('Reportes')">
+            <span class="icono">📊</span>
+            Reportes
+        </button>
+
+        <button onclick="abrir('Respaldo')">
+            <span class="icono">💾</span>
+            Respaldo
+        </button>
+
+        <button onclick="abrir('Configuración')">
+            <span class="icono">⚙️</span>
+            Configuración
+        </button>
+
+    </div>
+
+</div>
+
+<footer>
+    Mi Negocio © 2026 | Versión 1.0
+</footer>
+
+<script>
+function abrir(modulo) {
+    alert("Módulo de " + modulo + " en desarrollo");
+}
+</script>
+
+</body>
+</html>
