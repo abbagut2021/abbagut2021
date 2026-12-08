@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Productos | Mi Negocio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f4f8;color:#14243b}
+header{background:#14243b;color:white;padding:20px}
+header a{color:white;text-decoration:none}
+main{max-width:1100px;margin:auto;padding:18px}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 10px #00000012}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#2563eb;color:white;cursor:pointer;font-weight:bold;margin:4px 0}
+.verde{background:#16865b}
+.rojo{background:#dc2626}
+.gris{background:#64748b}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+th{background:#14243b;color:white}
+h2{margin-top:0}
+.resumen{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.total{font-size:23px;color:#16865b;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html">← Volver al inicio</a>
+<h1>📦 Productos e inventario</h1>
+</header>
+
+<main>
+
+<div class="resumen">
+<div class="panel">
+Productos registrados
+<p class="total" id="totalProductos">0</p>
+</div>
+<div class="panel">
+Valor del inventario al costo
+<p class="total" id="valorInventario">C$ 0.00</p>
+</div>
+</div>
+
+<div class="panel">
+<h2 id="titulo">Registrar producto</h2>
+
+<form id="formulario">
+
+<div class="campos">
+
+<div>
+<label>Código o código de barras</label>
+<input id="codigo" required>
+</div>
+
+<div>
+<label>Nombre del producto</label>
+<input id="nombre" required>
+</div>
+
+<div>
+<label>Categoría</label>
+<input id="categoria">
+</div>
+
+<div>
+<label>Precio de compra (C$)</label>
+<input id="compra" type="number" min="0" step="0.01" required>
+</div>
+
+<div>
+<label>Precio de venta (C$)</label>
+<input id="venta" type="number" min="0" step="0.01" required>
+</div>
+
+<div>
+<label>Cantidad disponible</label>
+<input id="cantidad" type="number" min="0" step="1" required>
+</div>
+
+</div>
+
+<br>
+
+<button class="verde" type="submit">💾 Guardar producto</button>
+
+<button class="gris" type="button" onclick="limpiar()">Cancelar</button>
+
+</form>
+</div>
+
+<div class="panel">
+<h2>Lista de productos</h2>
+
+<input id="buscar" placeholder="🔍 Buscar producto o código..." oninput="mostrar()">
+
+<div class="tabla">
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Producto</th>
+<th>Categoría</th>
+<th>Compra</th>
+<th>Venta</th>
+<th>Existencias</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+</div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let productos = JSON.parse(
+localStorage.getItem("productos") || "[]"
+);
+
+let editando = null;
+
+function guardar(nuevos){
+try{
+localStorage.setItem("productos",JSON.stringify(nuevos));
+productos=nuevos;
+return true;
+}catch(error){
+alert("No se pudieron guardar los datos.");
+return false;
+}
+}
+
+function moneda(valor){
+return "C$ " + Number(valor).toFixed(2);
+}
+
+$("formulario").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+const codigo = $("codigo").value.trim();
+const nombre = $("nombre").value.trim();
+
+if(!codigo || !nombre){
+alert("Completa el código y el nombre.");
+return;
+}
+
+const repetido = productos.some(p =>
+p.codigo.toLowerCase() === codigo.toLowerCase()
+&& p.id !== editando
+);
+
+if(repetido){
+alert("Este código ya está registrado.");
+return;
+}
+
+const producto = {
+id: editando || crypto.randomUUID(),
+codigo: codigo,
+nombre: nombre,
+categoria: $("categoria").value.trim(),
+compra: Number($("compra").value),
+venta: Number($("venta").value),
+cantidad: Number($("cantidad").value)
+};
+
+if(producto.compra<0 || producto.venta<0 ||
+producto.cantidad<0 ||
+!Number.isInteger(producto.cantidad)){
+alert("Revisa los precios y cantidades.");
+return;
+}
+
+let nuevos;
+
+if(editando !== null){
+nuevos = productos.map(p =>
+p.id === editando ? producto : p
+);
+}else{
+nuevos = [...productos,producto];
+}
+
+if(guardar(nuevos)){
+limpiar();
+mostrar();
+alert("Producto guardado correctamente.");
+}
+
+});
+
+function mostrar(){
+
+const lista = $("lista");
+lista.replaceChildren();
+
+const texto = $("buscar").value.toLowerCase();
+
+productos.filter(p =>
+(p.nombre+" "+p.codigo+" "+p.categoria)
+.toLowerCase().includes(texto)
+).forEach(p => {
+
+const fila = document.createElement("tr");
+
+const datos = [
+p.codigo,
+p.nombre,
+p.categoria,
+moneda(p.compra),
+moneda(p.venta),
+p.cantidad
+];
+
+datos.forEach(valor => {
+const celda = document.createElement("td");
+celda.textContent = valor;
+fila.appendChild(celda);
+});
+
+const acciones = document.createElement("td");
+
+const botonEditar = document.createElement("button");
+botonEditar.textContent = "Editar";
+botonEditar.onclick = () => editar(p.id);
+
+const botonEliminar = document.createElement("button");
+botonEliminar.textContent = "Eliminar";
+botonEliminar.className = "rojo";
+botonEliminar.onclick = () => eliminar(p.id);
+
+acciones.append(botonEditar," ",botonEliminar);
+fila.appendChild(acciones);
+lista.appendChild(fila);
+
+});
+
+$("totalProductos").textContent = productos.length;
+
+$("valorInventario").textContent = moneda(
+productos.reduce((total,p) =>
+total + p.compra*p.cantidad,0)
+);
+
+}
+
+function editar(id){
+
+const p = productos.find(p => p.id === id);
+if(!p)return;
+
+editando = id;
+
+$("codigo").value = p.codigo;
+$("nombre").value = p.nombre;
+$("categoria").value = p.categoria;
+$("compra").value = p.compra;
+$("venta").value = p.venta;
+$("cantidad").value = p.cantidad;
+
+$("titulo").textContent = "Editar producto";
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+function eliminar(id){
+
+if(confirm("¿Deseas eliminar este producto?")){
+if(guardar(productos.filter(p => p.id !== id))){
+mostrar();
+}
+}
+
+}
+
+function limpiar(){
+$("formulario").reset();
+editando = null;
+$("titulo").textContent = "Registrar producto";
+}
+
+mostrar();
+
+</script>
+</body>
+</html>
